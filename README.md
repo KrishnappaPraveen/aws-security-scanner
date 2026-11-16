@@ -12,7 +12,6 @@ A Python tool that audits an AWS account for common security misconfigurations, 
 | Public S3 buckets | Planned |
 | IAM users without MFA | Planned |
 | Access keys older than 90 days | Planned |
-| Unencrypted EBS volumes | Planned |
 | CloudTrail disabled | Planned |
 
 ## Run it
@@ -40,10 +39,17 @@ The sample file uses the same format as `aws ec2 describe-security-groups`, so y
 
 Exposing remote-access ports (SSH 22, RDP 3389) or database ports to `0.0.0.0/0` invites brute-force attacks and is flagged by the CIS AWS Foundations Benchmark. Port 443 open to the world is expected for a web server, so the scanner ignores it.
 
+## Why build this when Security Hub exists?
+
+AWS Security Hub, Trusted Advisor, and open-source tools like Prowler already run hundreds of these checks, and in production you should use them. This project isn't meant to replace them. I built it to:
+
+- **Understand the detection logic myself.** As a TAM, I reviewed these findings with customers. Writing the checks by hand shows *why* a finding fires and where the edge cases are. For example, an "all traffic" rule (protocol `-1`) or an IPv6 `::/0` range exposes SSH just as much as an explicit port 22 rule does.
+- **Build the foundation for the harder problem.** Scanners *find* issues. They don't decide which 10 of 400 findings matter most for a specific company, explain them to executives, or write the fix. My next project, an AI security assistant, does that on top of findings from Security Hub, Prowler, or this scanner.
+
 ## Roadmap
 
 1. Live scanning with boto3 (read-only IAM permissions)
-2. More checks (S3, IAM, EBS, CloudTrail)
-3. HTML report
+2. More checks: public S3 buckets, IAM users without MFA, old access keys, CloudTrail disabled
+3. Simple HTML report
 4. Tests with pytest and GitHub Actions
 5. AI-assisted risk ranking and remediation (separate project)
