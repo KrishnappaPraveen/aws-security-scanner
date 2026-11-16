@@ -1,0 +1,65 @@
+{
+  "SecurityGroups": [
+    {
+      "GroupId": "sg-0a1b2c3d4e5f00001",
+      "GroupName": "web-server",
+      "Description": "Public web server: HTTPS is fine, SSH is not",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 443,
+          "ToPort": 443,
+          "IpRanges": [{ "CidrIp": "0.0.0.0/0" }],
+          "Ipv6Ranges": []
+        },
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 22,
+          "ToPort": 22,
+          "IpRanges": [{ "CidrIp": "0.0.0.0/0" }],
+          "Ipv6Ranges": []
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-0a1b2c3d4e5f00002",
+      "GroupName": "windows-jumpbox",
+      "Description": "RDP open to the world over IPv6",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 3389,
+          "ToPort": 3389,
+          "IpRanges": [],
+          "Ipv6Ranges": [{ "CidrIpv6": "::/0" }]
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-0a1b2c3d4e5f00003",
+      "GroupName": "database",
+      "Description": "Locked down: only the app subnet can reach Postgres",
+      "IpPermissions": [
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 5432,
+          "ToPort": 5432,
+          "IpRanges": [{ "CidrIp": "10.0.1.0/24" }],
+          "Ipv6Ranges": []
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-0a1b2c3d4e5f00004",
+      "GroupName": "temp-debug",
+      "Description": "All traffic open to the world (a classic mistake)",
+      "IpPermissions": [
+        {
+          "IpProtocol": "-1",
+          "IpRanges": [{ "CidrIp": "0.0.0.0/0" }],
+          "Ipv6Ranges": []
+        }
+      ]
+    }
+  ]
+}

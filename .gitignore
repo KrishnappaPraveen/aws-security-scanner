@@ -1,0 +1,22 @@
+# Secrets: never commit these
+.env
+*.pem
+*.key
+credentials
+.aws/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Scan output (may contain real account details)
+reports/
+*.html
+
+# Editors and OS
+.vscode/
+.DS_Store
+Thumbs.db
