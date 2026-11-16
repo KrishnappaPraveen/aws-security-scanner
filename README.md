@@ -46,6 +46,10 @@ AWS Security Hub, Trusted Advisor, and open-source tools like Prowler already ru
 - **Understand the detection logic myself.** As a TAM, I reviewed these findings with customers. Writing the checks by hand shows *why* a finding fires and where the edge cases are. For example, an "all traffic" rule (protocol `-1`) or an IPv6 `::/0` range exposes SSH just as much as an explicit port 22 rule does.
 - **Build the foundation for the harder problem.** Scanners *find* issues. They don't decide which 10 of 400 findings matter most for a specific company, explain them to executives, or write the fix. My next project, an AI security assistant, does that on top of findings from Security Hub, Prowler, or this scanner.
 
+## How I built this
+
+I built this with [Claude Code](https://claude.com/claude-code) as an AI pair programmer, and commits it contributed to say so. I chose which checks to build from my experience running security reviews as an AWS TAM, set the scope, and tested the results against sample data with known answers. I reviewed every line and can explain the design trade-offs.
+
 ## Roadmap
 
 1. Live scanning with boto3 (read-only IAM permissions)
