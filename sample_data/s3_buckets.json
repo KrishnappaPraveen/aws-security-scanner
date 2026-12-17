@@ -1,0 +1,82 @@
+{
+  "_comment": "Each bucket combines the output of three AWS CLI calls: s3api get-public-access-block, s3api get-bucket-policy-status, and s3api get-bucket-acl. A null PublicAccessBlock means the bucket has none configured.",
+  "Buckets": [
+    {
+      "Name": "company-website-assets",
+      "Description": "Bucket policy allows anyone to read, and nothing blocks it",
+      "PublicAccessBlock": null,
+      "PolicyStatus": { "IsPublic": true },
+      "Grants": []
+    },
+    {
+      "Name": "old-backups-2019",
+      "Description": "ACL gives everyone on the internet read access",
+      "PublicAccessBlock": null,
+      "PolicyStatus": { "IsPublic": false },
+      "Grants": [
+        {
+          "Grantee": { "Type": "Group", "URI": "http://acs.amazonaws.com/groups/global/AllUsers" },
+          "Permission": "READ"
+        }
+      ]
+    },
+    {
+      "Name": "marketing-share",
+      "Description": "ACL gives any AWS account (not just yours) read access",
+      "PublicAccessBlock": null,
+      "PolicyStatus": { "IsPublic": false },
+      "Grants": [
+        {
+          "Grantee": { "Type": "Group", "URI": "http://acs.amazonaws.com/groups/global/AuthenticatedUsers" },
+          "Permission": "READ"
+        }
+      ]
+    },
+    {
+      "Name": "app-logs-private",
+      "Description": "Locked down: Block Public Access fully on, nothing public",
+      "PublicAccessBlock": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+      },
+      "PolicyStatus": { "IsPublic": false },
+      "Grants": [
+        {
+          "Grantee": { "Type": "CanonicalUser", "ID": "abc123owner" },
+          "Permission": "FULL_CONTROL"
+        }
+      ]
+    },
+    {
+      "Name": "legacy-reports",
+      "Description": "Public ACL exists, but IgnorePublicAcls makes S3 ignore it",
+      "PublicAccessBlock": {
+        "BlockPublicAcls": false,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": false,
+        "RestrictPublicBuckets": false
+      },
+      "PolicyStatus": { "IsPublic": false },
+      "Grants": [
+        {
+          "Grantee": { "Type": "Group", "URI": "http://acs.amazonaws.com/groups/global/AllUsers" },
+          "Permission": "READ"
+        }
+      ]
+    },
+    {
+      "Name": "partner-data",
+      "Description": "Public policy exists, but RestrictPublicBuckets blocks anonymous access",
+      "PublicAccessBlock": {
+        "BlockPublicAcls": false,
+        "IgnorePublicAcls": false,
+        "BlockPublicPolicy": false,
+        "RestrictPublicBuckets": true
+      },
+      "PolicyStatus": { "IsPublic": true },
+      "Grants": []
+    }
+  ]
+}

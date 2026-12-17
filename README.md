@@ -2,14 +2,14 @@
 
 A Python tool that audits an AWS account for common security misconfigurations, the same issues I reviewed with enterprise customers as an AWS Technical Account Manager.
 
-> **Status:** early development (v0.1). It currently checks security groups from a sample file. Live AWS scanning with boto3 is next.
+> **Status:** v0.2. Checks security groups and S3 buckets from exported JSON files. Live AWS scanning with boto3 is next.
 
 ## What it checks
 
 | Check | Status |
 |---|---|
 | Security groups exposing SSH, RDP, MySQL, or PostgreSQL to the internet (IPv4 and IPv6) | ✅ Done |
-| Public S3 buckets | Planned |
+| Public S3 buckets (bucket policy or ACL, respecting Block Public Access) | ✅ Done |
 | IAM users without MFA | Planned |
 | Access keys older than 90 days | Planned |
 | CloudTrail disabled | Planned |
@@ -19,8 +19,13 @@ A Python tool that audits an AWS account for common security misconfigurations, 
 Requires Python 3.10+. No AWS account needed yet.
 
 ```bash
-python scanner.py sample_data/security_groups.json
+python scanner.py sample_data/security_groups.json sample_data/s3_buckets.json
+
+# JSON output, for piping into other tools
+python scanner.py --json sample_data/s3_buckets.json
 ```
+
+The exit code is `0` when nothing is found, `1` when issues are found, and `2` on an input error, so the scanner can fail a CI pipeline.
 
 Example output:
 
@@ -33,7 +38,16 @@ Found 6 issue(s):
 ...
 ```
 
-The sample file uses the same format as `aws ec2 describe-security-groups`, so you can also run it against a file exported from a real account.
+The security group sample uses the same format as `aws ec2 describe-security-groups`, so you can also run it against a file exported from a real account. The S3 sample combines `s3api get-public-access-block`, `get-bucket-policy-status`, and `get-bucket-acl` for each bucket.
+
+## Run the tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest -v
+```
+
+Tests run on every push with GitHub Actions.
 
 ## Why these ports matter
 
@@ -50,10 +64,15 @@ AWS Security Hub, Trusted Advisor, and open-source tools like Prowler already ru
 
 I built this with [Claude Code](https://claude.com/claude-code) as an AI pair programmer, and commits it contributed to say so. I chose which checks to build from my experience running security reviews as an AWS TAM, set the scope, and tested the results against sample data with known answers. I reviewed every line and can explain the design trade-offs.
 
+## Edge cases the S3 check handles
+
+- **`AuthenticatedUsers` is still public.** It means any AWS account in the world, not just your own.
+- **`IgnorePublicAcls` neutralizes public ACLs**, so a public ACL behind it isn't flagged.
+- **`RestrictPublicBuckets` neutralizes public policies.** `BlockPublicPolicy` alone does not: it only stops *new* public policies, so a public policy that already exists keeps working.
+
 ## Roadmap
 
 1. Live scanning with boto3 (read-only IAM permissions)
-2. More checks: public S3 buckets, IAM users without MFA, old access keys, CloudTrail disabled
+2. More checks: IAM users without MFA, old access keys, CloudTrail disabled, account-level Block Public Access
 3. Simple HTML report
-4. Tests with pytest and GitHub Actions
-5. AI-assisted risk ranking and remediation (separate project)
+4. AI-assisted risk ranking and remediation (separate project)
